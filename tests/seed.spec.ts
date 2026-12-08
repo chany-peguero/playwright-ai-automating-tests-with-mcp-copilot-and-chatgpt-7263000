@@ -16,11 +16,11 @@ test.describe("BuggyBoard login", () => {
     await page.goto("/login");
     await page.getByLabel("Username").fill(user.username);
     await page.getByLabel("Password").fill(user.password);
-    await page.getByRole("button", { name: "Login" }).click();
+    await page.getByRole("button", { name: "Sign In" }).click();
 
     await expect(page).toHaveURL(/\/board$/);
     await expect(
-      page.getByRole("button", { name: "New Bug" })
+      page.getByRole("button", { name: "New Issue" })
     ).toBeVisible();
   });
 });

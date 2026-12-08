@@ -9,7 +9,7 @@ export class BoardPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.newBugButton = page.getByRole('button', { name: 'New Bug' });
+    this.newBugButton = page.getByRole('button', { name: 'New Issue' });
     this.searchInput = page.getByRole('search', { name: 'Search bugs by title' });
     this.clearSearchButton = page.getByRole('button', { name: 'Clear search' });
     this.bugsTable = page.locator('table[aria-label="Bugs"]');
@@ -32,7 +32,7 @@ export class BoardPage {
   }
 
   async getBugRowByTitle(title: string): Promise<Locator> {
-    return this.page.locator('table[aria-label="Bugs"] tbody tr', { hasText: title }).first();
+    return this.page.getByRole('button').filter({ hasText: title }).first();
   }
 
   async clickBugByTitle(title: string) {
