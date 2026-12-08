@@ -12,3 +12,7 @@ When working on the **BuggyBoard** web app (bug tracker SUT for the Playwright c
 3. **Update** `specs/PROGRESS.md` when a feature or step is completed.
 4. **Pause for review** after each feature; do not start the next feature until the user directs.
 5. **Ask the user** when a decision is unclear instead of assuming.
+6. **Write atomic tests with page objects** – every test focuses on one behavior and uses page object classes.
+   - Tests should follow the Arrange-Act-Assert pattern.
+   - Each test should be independent and not rely on the state left by previous tests.
+   - Page objects belong under tests/pages/ (one class per file); tests must use page objects instead of raw page call chains.

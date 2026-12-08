@@ -16,13 +16,13 @@ test.describe("BuggyBoard create bug form", () => {
     await page.goto("/login");
     await page.getByLabel("Username").fill(user.username);
     await page.getByLabel("Password").fill(user.password);
-    await page.getByRole("button", { name: "Login" }).click();
+    await page.getByRole("button", { name: "Sign In" }).click();
 
     await expect(page).toHaveURL(/\/board$/);
   });
 
   test("shows the create form with default values", async ({ page }) => {
-    await page.getByRole("button", { name: "New Bug" }).click();
+    await page.getByRole("button", { name: "New Issue" }).click();
 
     const dialog = page.getByRole("dialog", { name: "Create bug" });
     await expect(dialog).toBeVisible();
