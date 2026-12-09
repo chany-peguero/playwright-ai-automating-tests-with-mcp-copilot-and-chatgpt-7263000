@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 
 export class BoardPage {
   readonly page: Page;
@@ -6,13 +6,17 @@ export class BoardPage {
   readonly searchInput: Locator;
   readonly clearSearchButton: Locator;
   readonly bugsTable: Locator;
+  readonly stateFilter: Locator;
+  readonly logoutButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.newBugButton = page.getByRole('button', { name: 'New Issue' });
-    this.searchInput = page.getByRole('search', { name: 'Search bugs by title' });
+    this.searchInput = page.getByLabel('Search bugs by title');
     this.clearSearchButton = page.getByRole('button', { name: 'Clear search' });
-    this.bugsTable = page.locator('table[aria-label="Bugs"]');
+    this.bugsTable = page.getByRole('table', { name: 'Bugs' });
+    this.stateFilter = page.getByRole('group', { name: 'Filter by bug state' });
+    this.logoutButton = page.getByRole('button', { name: 'Logout' });
   }
 
   async goto() {
@@ -31,20 +35,31 @@ export class BoardPage {
     await this.clearSearchButton.click();
   }
 
-  async getBugRowByTitle(title: string): Promise<Locator> {
-    return this.page.getByRole('button').filter({ hasText: title }).first();
+  async filterByState(state: 'Open' | 'Closed') {
+    await this.stateFilter.getByRole('button', { name: state, exact: true }).click();
   }
 
   async clickBugByTitle(title: string) {
-    const row = await this.getBugRowByTitle(title);
-    await row.click();
+    await this.getBugRowByTitle(title).click();
   }
 
-  async getBugCellByTitle(title: string): Promise<Locator> {
-    return this.page.getByRole('cell', { name: title, exact: true });
+  getBugRowByTitle(title: string): Locator {
+    return this.bugsTable.getByRole('button').filter({ hasText: title });
   }
 
-  async getNoResultsMessage(): Promise<Locator> {
-    return this.page.getByRole('cell', { name: 'No bugs matched.', exact: true });
+  getBugCellByTitle(title: string): Locator {
+    return this.bugsTable.getByRole('cell', { name: title, exact: true });
+  }
+
+  getNoResultsMessage(): Locator {
+    return this.bugsTable.getByRole('cell', { name: 'No bugs matched.', exact: true });
+  }
+
+  async logout() {
+    await this.logoutButton.click();
+  }
+
+  async reload() {
+    await this.page.reload();
   }
 }

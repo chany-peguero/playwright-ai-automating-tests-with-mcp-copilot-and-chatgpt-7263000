@@ -1,11 +1,4 @@
-import { Page, Locator } from '@playwright/test';
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
-interface User {
-  username: string;
-  password: string;
-}
+import { type Locator, type Page } from '@playwright/test';
 
 export class LoginPage {
   readonly page: Page;
@@ -29,14 +22,5 @@ export class LoginPage {
     await this.passwordInput.fill(password);
     await this.loginButton.click();
     await this.page.waitForURL('**/board');
-  }
-
-  async loginWithFirstUser() {
-    const usersPath = join(process.cwd(), 'users.json');
-    const rawUsers = readFileSync(usersPath, 'utf-8');
-    const users = JSON.parse(rawUsers) as User[];
-    const firstUser = users[0];
-    await this.goto();
-    await this.login(firstUser.username, firstUser.password);
   }
 }

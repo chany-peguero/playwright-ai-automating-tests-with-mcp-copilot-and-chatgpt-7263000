@@ -6,22 +6,23 @@ test.describe('Delete Bug', () => {
   let createdBugId = 0;
   let bugTitle = '';
 
-  test.beforeEach(async ({ page, request, loginPage }) => {
-    await loginPage.loginWithFirstUser();
+  test.beforeEach(async ({ request, firstUser, loginPage, boardPage }) => {
+    await loginPage.goto();
+    await loginPage.login(firstUser.username, firstUser.password);
 
     bugTitle = `Delete selected bug ${Date.now()}`;
     const response = await request.post('/api/bugs', {
       data: {
         title: bugTitle,
         severity: 'mid',
-        owner: 'buggy',
+        owner: firstUser.username,
         description: 'Fresh bug created for selected delete setup.',
       },
     });
     expect(response.ok()).toBeTruthy();
     const bug = await response.json();
     createdBugId = bug.id;
-    await page.reload();
+    await boardPage.reload();
   });
 
   test.afterEach(async ({ request }) => {
@@ -41,9 +42,9 @@ test.describe('Delete Bug', () => {
     await editBugModal.delete();
 
     await expect(editBugModal.dialog).not.toBeVisible();
-    await expect(await boardPage.getBugRowByTitle(bugTitle)).not.toBeVisible();
+    await expect(boardPage.getBugRowByTitle(bugTitle)).not.toBeVisible();
 
-    await boardPage.page.reload();
-    await expect(await boardPage.getBugRowByTitle(bugTitle)).not.toBeVisible();
+    await boardPage.reload();
+    await expect(boardPage.getBugRowByTitle(bugTitle)).not.toBeVisible();
   });
 });

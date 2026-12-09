@@ -6,22 +6,23 @@ test.describe('Delete Bug', () => {
   let createdBugId = 0;
   let bugTitle = '';
 
-  test.beforeEach(async ({ page, request, loginPage }) => {
-    await loginPage.loginWithFirstUser();
+  test.beforeEach(async ({ request, firstUser, loginPage, boardPage }) => {
+    await loginPage.goto();
+    await loginPage.login(firstUser.username, firstUser.password);
 
     bugTitle = `Delete control bug ${Date.now()}`;
     const response = await request.post('/api/bugs', {
       data: {
         title: bugTitle,
         severity: 'mid',
-        owner: 'buggy',
+        owner: firstUser.username,
         description: 'Fresh bug created for delete control setup.',
       },
     });
     expect(response.ok()).toBeTruthy();
     const bug = await response.json();
     createdBugId = bug.id;
-    await page.reload();
+    await boardPage.reload();
   });
 
   test.afterEach(async ({ request }) => {

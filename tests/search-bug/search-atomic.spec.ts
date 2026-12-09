@@ -32,18 +32,21 @@ const nonLoginBugTitles = [
 test.describe('Search Bug', () => {
   let createdBugIds: number[] = [];
 
-  test.beforeEach(async ({ page, request, loginPage }) => {
+  test.beforeEach(async ({ request, firstUser, loginPage, boardPage }) => {
     await loginPage.goto();
-    await loginPage.login('buggy', '1970beetle');
+    await loginPage.login(firstUser.username, firstUser.password);
 
     createdBugIds = [];
     for (const bug of bugData) {
-      const response = await request.post('/api/bugs', { data: bug });
+      const response = await request.post('/api/bugs', {
+        data: { ...bug, owner: firstUser.username },
+      });
+      expect(response.ok()).toBeTruthy();
       const body = await response.json();
       createdBugIds.push(body.id);
     }
 
-    await page.reload();
+    await boardPage.reload();
   });
 
   test.afterEach(async ({ request }) => {
@@ -57,7 +60,7 @@ test.describe('Search Bug', () => {
     await boardPage.searchByTitle('page');
 
     for (const bug of bugData) {
-      await expect(await boardPage.getBugCellByTitle(bug.title)).toBeVisible();
+      await expect(boardPage.getBugCellByTitle(bug.title)).toBeVisible();
     }
   });
 
@@ -65,19 +68,19 @@ test.describe('Search Bug', () => {
     await boardPage.searchByTitle('login');
 
     for (const title of loginBugTitles) {
-      await expect(await boardPage.getBugCellByTitle(title)).toBeVisible();
+      await expect(boardPage.getBugCellByTitle(title)).toBeVisible();
     }
     for (const title of nonLoginBugTitles) {
-      await expect(await boardPage.getBugCellByTitle(title)).not.toBeVisible();
+      await expect(boardPage.getBugCellByTitle(title)).not.toBeVisible();
     }
   });
 
   test('shows a no-results message when no bug titles match', async ({ boardPage }) => {
     await boardPage.searchByTitle('xyzzy');
 
-    await expect(await boardPage.getNoResultsMessage()).toBeVisible();
+    await expect(boardPage.getNoResultsMessage()).toBeVisible();
     for (const bug of bugData) {
-      await expect(await boardPage.getBugCellByTitle(bug.title)).not.toBeVisible();
+      await expect(boardPage.getBugCellByTitle(bug.title)).not.toBeVisible();
     }
   });
 });

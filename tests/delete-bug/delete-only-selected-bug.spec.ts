@@ -7,8 +7,9 @@ test.describe('Delete Bug', () => {
   let firstBugTitle = '';
   let secondBugTitle = '';
 
-  test.beforeEach(async ({ page, request, loginPage }) => {
-    await loginPage.loginWithFirstUser();
+  test.beforeEach(async ({ request, firstUser, loginPage, boardPage }) => {
+    await loginPage.goto();
+    await loginPage.login(firstUser.username, firstUser.password);
 
     const suffix = Date.now();
     firstBugTitle = `Delete first bug ${suffix}`;
@@ -20,7 +21,7 @@ test.describe('Delete Bug', () => {
         data: {
           title,
           severity: 'low',
-          owner: 'buggy',
+          owner: firstUser.username,
           description: 'Fresh bug created for isolated delete setup.',
         },
       });
@@ -29,7 +30,7 @@ test.describe('Delete Bug', () => {
       createdBugIds.push(bug.id);
     }
 
-    await page.reload();
+    await boardPage.reload();
   });
 
   test.afterEach(async ({ request }) => {
@@ -46,7 +47,7 @@ test.describe('Delete Bug', () => {
     await boardPage.clickBugByTitle(firstBugTitle);
     await editBugModal.delete();
 
-    await expect(await boardPage.getBugRowByTitle(firstBugTitle)).not.toBeVisible();
-    await expect(await boardPage.getBugRowByTitle(secondBugTitle)).toBeVisible();
+    await expect(boardPage.getBugRowByTitle(firstBugTitle)).not.toBeVisible();
+    await expect(boardPage.getBugRowByTitle(secondBugTitle)).toBeVisible();
   });
 });

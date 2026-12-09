@@ -1,18 +1,17 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures/pages';
 
-test('has title', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
+test('Playwright home page has the expected title', async ({ playwrightHomePage }) => {
+  await playwrightHomePage.goto();
 
-  // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/Playwright/);
+  await expect(playwrightHomePage.page).toHaveTitle(/Playwright/);
 });
 
-test('get started link', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
+test('Get started opens the installation guide', async ({
+  playwrightHomePage,
+  playwrightInstallationPage,
+}) => {
+  await playwrightHomePage.goto();
+  await playwrightHomePage.openInstallationGuide();
 
-  // Click the get started link.
-  await page.getByRole('link', { name: 'Get started' }).click();
-
-  // Expects page to have a heading with the name of Installation.
-  await expect(page.getByRole('heading', { name: 'Installation' })).toBeVisible();
+  await expect(playwrightInstallationPage.installationHeading).toBeVisible();
 });

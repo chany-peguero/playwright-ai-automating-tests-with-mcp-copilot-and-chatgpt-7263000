@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 
 export interface BugFormData {
   title: string;
@@ -16,6 +16,8 @@ export class CreateBugModal {
   readonly descriptionInput: Locator;
   readonly saveButton: Locator;
   readonly cancelButton: Locator;
+  readonly closeButton: Locator;
+  readonly selectedSeverity: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -26,6 +28,8 @@ export class CreateBugModal {
     this.descriptionInput = this.dialog.getByLabel('Description');
     this.saveButton = this.dialog.getByRole('button', { name: 'Save' });
     this.cancelButton = this.dialog.getByRole('button', { name: 'Cancel' });
+    this.closeButton = this.dialog.getByRole('button', { name: 'Close' });
+    this.selectedSeverity = this.severitySelect.locator('option:checked');
   }
 
   async fillBugForm(data: BugFormData) {
@@ -43,17 +47,11 @@ export class CreateBugModal {
 
   async submit() {
     await this.saveButton.click();
-    // Wait for modal to close
-    await this.page.waitForSelector('[role="dialog"]', { state: 'hidden' });
+    await this.dialog.waitFor({ state: 'hidden' });
   }
 
   async cancel() {
     await this.cancelButton.click();
-    // Wait for modal to close
-    await this.page.waitForSelector('[role="dialog"]', { state: 'hidden' });
-  }
-
-  async isVisible(): Promise<boolean> {
-    return await this.dialog.isVisible().catch(() => false);
+    await this.dialog.waitFor({ state: 'hidden' });
   }
 }
