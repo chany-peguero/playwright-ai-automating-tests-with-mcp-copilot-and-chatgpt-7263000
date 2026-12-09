@@ -1,0 +1,11 @@
+
+Sstring = selenium
+ newcount= string.length
+
+for (i = 0;i <string.length - 1; i++)
+{
+    newString += Sstring.charAt (newcount);
+    newcount--;
+}
+
+

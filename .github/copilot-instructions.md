@@ -16,3 +16,4 @@ When working on the **BuggyBoard** web app (bug tracker SUT for the Playwright c
    - Tests should follow the Arrange-Act-Assert pattern.
    - Each test should be independent and not rely on the state left by previous tests.
    - Page objects belong under tests/pages/ (one class per file); tests must use page objects instead of raw page call chains.
+   - Follow `specs/engineering/test-automation-patterns.md` for the complete project-wide test conventions.

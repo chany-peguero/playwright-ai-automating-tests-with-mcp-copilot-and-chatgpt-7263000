@@ -5,3 +5,4 @@
 - **Keep packages up to date** within the constraints of the stack.
 - **Follow Domain Driven Design (DDD) principles** where applicable (bounded contexts, clear domain language, see `specs/product/glossary.md`).
 - **Keep business logic in the service layer** and out of the frontend as much as possible; the frontend should orchestrate and display, not implement core rules.
+- **For Playwright test automation work**, follow [`test-automation-patterns.md`](./test-automation-patterns.md). New and refactored tests must use page objects for UI interactions rather than long raw `page` call chains.
